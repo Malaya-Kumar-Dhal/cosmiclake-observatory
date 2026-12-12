@@ -64,4 +64,3 @@ Render's free instance can spin down after inactivity. The bundled snapshot is r
 
 After Render supplies the service URL, confirm that `/api/health` returns `mode: snapshot` and `warehouse_queries: 0`. Use `/openapi.json` to enumerate the public routes. Expected behavior is HTTP 200 for the 23 read-only routes when path identifiers are supplied from their corresponding catalogs, and HTTP 404 for DONKI event lists and internal engineering routes. Directly open `/`, `/solar-system`, `/asteroids`, `/exoplanets`, `/solar`, `/stars`, `/observations`, `/engineering`, and `/about`. Check the public snapshot banner and the DONKI unavailable state on the Solar Observatory page.
 
-Docker and public deployment verification are pending.
