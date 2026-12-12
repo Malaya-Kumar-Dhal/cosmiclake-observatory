@@ -1,0 +1,80 @@
+{
+  "content_sha256": "ce10defa7793dfea086c5a254af2c14a959f29c7b41aa5d8b63b3a3d2685f257",
+  "dataset_summary": {
+    "approaches": {
+      "count": 42,
+      "coverage_end": "2025-01-09T23:52:00Z",
+      "coverage_start": "2025-01-01T18:51:00Z",
+      "sha256": "e5c7967308fa64fe2915bfff5f16f069147b0b4ead6246207bbafb5461b63721"
+    },
+    "asteroids": {
+      "count": 42,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "1fad9694f2112e162ead0722e738c1b761fccbd8a19c48451af93725cd08c6cc"
+    },
+    "coverage": {
+      "count": 5,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "3c2b28921520ec62411e6cace75e2518163999c8bded76313f1fb46616aeafe2"
+    },
+    "discoveries": {
+      "count": 34,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "0f4382201fee8c9d645c0cc476ce1e60559274aad072739c785b5b5f5de8d086"
+    },
+    "observations": {
+      "count": 377,
+      "coverage_end": "2023-06-04T14:25:26.910624Z",
+      "coverage_start": "2023-02-25T00:31:14.486016Z",
+      "sha256": "9d1dbae609849bf4f1dd472a8ea41c8c1a43d7bb852f800d28dad6b2484df38a"
+    },
+    "ops": {
+      "count": 1,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "d7a804dd91e73888bde967eee07729c2f720432754ac1217459a3417becb96fc"
+    },
+    "planets": {
+      "count": 6476,
+      "coverage_end": "2026-12-03",
+      "coverage_start": "2014-05-14",
+      "sha256": "fd419a931b828073d101151dab611d32936d6b96b653e0f02e237565e044a65c"
+    },
+    "quality": {
+      "count": 5,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "32eef7fedb90dd5eda19e9a2d77d979cb17de6651f71d93560de7e497755eec8"
+    },
+    "stars": {
+      "count": 1000,
+      "coverage_end": null,
+      "coverage_start": null,
+      "sha256": "3c8d9759f4adbc8a2ad3ed8243260a5b2838e23c311e18461fe9e6522f46d468"
+    },
+    "weather": {
+      "count": 65,
+      "coverage_end": "2026-12-12T00:00:00Z",
+      "coverage_start": "2026-12-04T00:00:00Z",
+      "sha256": "29e82298dd6d8b14dee20607b61332a157394c5394ea1e85bd9f848c29752ed3"
+    }
+  },
+  "exported_at": "2026-12-12T06:02:40.036375Z",
+  "file_sha256": "e8285e4d75ca10d70a09c1ec26ae15d09b3218bfe803e9c7e86eb0802372d121",
+  "last_successful_ingestion": {
+    "noaa_swpc_measurements": "2026-12-12T05:59:36.889906Z"
+  },
+  "schema_version": 1,
+  "snapshot_version": "v1-ce10defa7793dfea",
+  "source_attribution": {
+    "esa_gaia_stellar": "ESA/Gaia/DPAC",
+    "mast_telescope_observations": "STScI MAST",
+    "nasa_exoplanet_confirmed": "NASA Exoplanet Archive / Caltech",
+    "nasa_neows_neo": "NASA/JPL-Caltech CNEOS",
+    "noaa_swpc_measurements": "NOAA SWPC"
+  },
+  "source_record_count": 8001
+}

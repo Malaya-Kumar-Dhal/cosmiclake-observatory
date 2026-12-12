@@ -14,6 +14,14 @@ const stages=[
  {name:'Gold',desc:'Analytics views expose observed trends, coverage and pipeline health.',icon:Database},
  {name:'Observatory application',desc:'FastAPI serves bounded, read-only query results and React renders the scientific views.',icon:Globe},
 ];
+type Freshness = {
+  snapshot_at: string | null;
+  snapshot_version: string | null;
+  last_successful_ingestion: string | null;
+  next_expected_refresh: string | null;
+  datasets: Record<string, string | number | null>[];
+  stale: boolean | null;
+};
 const quality=[col('source_id','Source'),col('passed','Passed',''),col('failures','Hard failures',''),col('warnings','Warnings','')];
 const coverage=[col('source_id','Source'),col('unique_payloads','Files',''),col('raw_scientific_records','Records',''),col('manifests','Manifests',''),col('pending_tasks','Pending tasks',''),dateCol('first_ingested_at','First received'),dateCol('last_ingested_at','Last received')];
 
@@ -22,6 +30,7 @@ export default function Engineering(){
  const status=useApi<Status>('status');
  const checks=useApi<Listing>('engineering/data-quality?limit=40');
  const live=status.data?.mode==='live';
+ const freshness=useApi<Freshness>('freshness',status.data?.mode==='snapshot');
  const state=useApi<Listing>('engineering/sources?limit=40',live);
  const current=stages[active],stats=overview.data;
  const ruleRows=checks.data?.items||[];
@@ -32,6 +41,18 @@ export default function Engineering(){
    <Metric label="Published sources" value={stats?.metrics.registered_sources}/>
    <Metric label="Scientific records" value={stats?.records} hint={(stats?.payloads??'—')+' payloads · '+(stats?.manifests??'—')+' manifests'}/>
  </div>
+ {freshness.data&&<Panel title="Public snapshot freshness">
+   <div className="metrics-grid three">
+     <Metric label="Published snapshot" value={freshness.data.snapshot_at ?? 'Unavailable'}/>
+     <Metric label="Snapshot version" value={freshness.data.snapshot_version ?? 'Unavailable'}/>
+     <Metric label="Last confirmed NOAA ingestion" value={freshness.data.last_successful_ingestion ?? 'Unavailable'}/>
+   </div>
+   <p>{freshness.data.stale?'NOAA observations in this historical archive are older than 48 hours. ':''}
+      {freshness.data.next_expected_refresh?'Next expected refresh '+freshness.data.next_expected_refresh:'Recurring refresh is pending activation.'}</p>
+   <Table rows={freshness.data.datasets} columns={[col('key','Dataset'),col('provider','Provider'),col('count','Rows'),
+     col('coverage_start','Earliest archived value'),col('coverage_end','Latest archived value'),
+     col('freshness','Freshness'),col('proposed_interval_hours','Proposed interval (hours)')]}/>
+ </Panel>}
  <Panel title="Data architecture" note="Select a stage">
    <div className="architecture">{stages.map((item,i)=><div key={item.name}>
       <button className="button" aria-pressed={active===i} onClick={()=>setActive(i)}><item.icon size={17}/>{item.name}</button>

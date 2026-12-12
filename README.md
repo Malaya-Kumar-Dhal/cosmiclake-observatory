@@ -1,10 +1,14 @@
 # CosmicLake public deployment
 
+[Live CosmicLake Observatory](https://cosmiclake-observatory.onrender.com)
+
 The Docker image serves the existing Observatory and its bundled historical snapshot through one FastAPI process. The browser uses same-origin API paths and can open any of the nine React routes directly. The image uses Node 24 during the build and Python 3.12 at runtime. It runs with one Uvicorn worker as a non-root user and installs no Databricks SDK or connector. The container command forces public mode, which ignores the live configuration and dotenv file. The health endpoint reports the snapshot mode and warehouse query count.
 
 ## Scientific data and attribution
 
-The bundled snapshot was exported on 11 December 2026 at 16:47:59 UTC. The public subset is 1,392,062 bytes in Git and contains 10 data projections. Source coverage totals 7,978 original Bronze record identities across five included sources. That figure counts source records, including the original MAST observations before deduplication. The public table serves 377 distinct HST observations. It contains HST observation metadata from MAST and no image products. The About page credits the providers.
+This release contains historical snapshot `v1-ce10defa7793dfea`, exported at `2026-12-12T06:02:40.036375Z` after a successful NOAA pilot. It contains ten approved projections and represents 8,001 Bronze source records across five providers, including 65 distinct NOAA observations and 377 distinct HST observations. [Snapshot publication manifest](apps/observatory/data/snapshot.manifest.json)
+
+Refreshes are manually approved. The Engineering Command Center distinguishes recorded dataset coverage, snapshot generation, and confirmed NOAA ingestion. It shows proposed refresh intervals and leaves the next scheduled refresh unset while recurring automation is inactive. The live service's `/api/health` reports the version currently deployed.
 
 | Collection | Attribution and reuse evidence |
 | --- | --- |
@@ -26,41 +30,10 @@ docker run --rm --name cosmiclake-observatory --memory 512m -p 127.0.0.1:8080:10
 
 Open [the Observatory](http://127.0.0.1:8080/) and [the health response](http://127.0.0.1:8080/api/health). The health response should report `mode: snapshot` and `warehouse_queries: 0`. Render supplies `PORT` automatically and the container defaults to `10000`. No environment values are required from the operator. Local live mode uses the existing Windows startup script in the main project.
 
-## Push the audited release after approval
+## Deploy a verified release to the existing service
 
-Create a **private, empty** GitHub repository named `cosmiclake-observatory`. Leave README, license, and Git ignore initialization unchecked. Send the repository's HTTPS URL and explicit approval to push. From this release repository root, use the actual URL in place of the placeholder. [GitHub guide](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
+From the Render dashboard, open **cosmiclake-observatory → Deploys → Manual Deploy → Deploy a specific commit**. Select the approved commit on `main` and select **Deploy Commit** once. The service uses the Free Docker plan, the root Dockerfile, and `/api/health`. The hosted snapshot requires no NASA or Databricks credentials. [Render manual deploy instructions](https://render.com/docs/deploys#deploying-a-specific-commit)
 
-```powershell
-git status --short
-git log -1 --oneline
-git remote add origin https://github.com/YOUR-OWNER/cosmiclake-observatory.git
-git push -u origin main
-```
+After Render shows the deployment as live, check `/api/health` for the release version, `mode: snapshot`, and `warehouse_queries: 0`. Check `/api/freshness` for the ingestion time, archival coverage, and the unset next-refresh window. The 23 existing read-only routes and the freshness route are listed in `/openapi.json`. DONKI event lists and internal engineering routes return 404.
 
-## Deploy with Render after approval
-
-1. In the Render Dashboard select **New → Blueprint** and connect GitHub. Grant access to the private release repository.
-2. Select the repository and its `main` branch. Set the Blueprint path to `render.yaml` at the repository root.
-3. Review the single service against the settings below and deploy after approval.
-4. Open the Render service URL, check `/api/health`, and open `/solar-system` and `/stars` directly to verify deep links. Confirm the Historical Databricks Snapshot banner and a warehouse query count of zero.
-
-| Setting | Value |
-| --- | --- |
-| Name | `cosmiclake-observatory` |
-| Resource | Web Service |
-| Runtime | Docker |
-| Instance | Free |
-| Branch | `main` |
-| Root directory and Docker context | Repository root |
-| Dockerfile | `./Dockerfile` |
-| Docker command | Image default, binding to `0.0.0.0:$PORT` |
-| Health check | `/api/health` |
-| Automatic deployments | Off |
-| User-supplied environment variables | None |
-
-Render's free instance can spin down after inactivity. The bundled snapshot is read from the image, so it remains available after restarts without a persistent disk. [Render Blueprint specification](https://render.com/docs/blueprint-spec) · [Render free services](https://render.com/docs/free) · [Render port configuration](https://render.com/docs/web-services#port-binding)
-
-## Public deployment checks
-
-After Render supplies the service URL, confirm that `/api/health` returns `mode: snapshot` and `warehouse_queries: 0`. Use `/openapi.json` to enumerate the public routes. Expected behavior is HTTP 200 for the 23 read-only routes when path identifiers are supplied from their corresponding catalogs, and HTTP 404 for DONKI event lists and internal engineering routes. Directly open `/`, `/solar-system`, `/asteroids`, `/exoplanets`, `/solar`, `/stars`, `/observations`, `/engineering`, and `/about`. Check the public snapshot banner and the DONKI unavailable state on the Solar Observatory page.
-
+If a release fails after deployment, the previous successful build remains the recovery target in the service's Deploys history. The previous snapshot and app are also preserved in Git. [Render rollback instructions](https://render.com/docs/rollbacks)

@@ -1,6 +1,7 @@
 """Validated, read-only astronomy and engineering endpoints."""
 
 import json
+import hashlib
 import math
 import time
 from collections import Counter
@@ -123,9 +124,12 @@ class Observatory:
         self.lake = (lake or Lakehouse(settings)) if settings.mode == "live" else None
         self.cache = TTLCache()
         self.snapshot = None
+        self.snapshot_version = None
         if settings.mode == "snapshot":
             try:
-                self.snapshot = json.loads(settings.snapshot.read_text(encoding="utf-8"))
+                payload = settings.snapshot.read_bytes()
+                self.snapshot = json.loads(payload)
+                self.snapshot_version = self.snapshot.get("snapshot_version") or "legacy-" + hashlib.sha256(payload).hexdigest()[:16]
             except (OSError,ValueError):
                 pass
             if settings.public and (not isinstance(self.snapshot, dict) or not all(
@@ -142,7 +146,8 @@ class Observatory:
         return self.snapshot["datasets"][key]
 
     def meta(self):
-        return {"mode":self.settings.mode,"snapshot_at":(self.snapshot or {}).get("exported_at")}
+        return {"mode":self.settings.mode,"snapshot_at":(self.snapshot or {}).get("exported_at"),
+                "snapshot_version":self.snapshot_version}
 
 
 def create_app(settings=None,lake=None,*,serve_frontend=True):
@@ -167,6 +172,41 @@ def create_app(settings=None,lake=None,*,serve_frontend=True):
     @app.get("/api/health",tags=["System"])
     def health():
         return {"status":"ok","warehouse_queries":getattr(service.lake,"query_count",0),**service.meta()}
+
+    @app.get("/api/freshness",tags=["System"])
+    def freshness():
+        if service.settings.mode != "snapshot":
+            raise HTTPException(404,"Snapshot freshness is available in snapshot mode")
+        snapshot=service.snapshot or {}
+        approved={
+            "asteroids": (24,"NASA/JPL-Caltech CNEOS",None),
+            "approaches": (24,"NASA/JPL-Caltech CNEOS","approach_time"),
+            "planets": (168,"NASA Exoplanet Archive","source_updated_on"),
+            "discoveries": (168,"NASA Exoplanet Archive","discovery_year"),
+            "weather": (24,"NOAA SWPC","observed_at"),
+            "stars": (720,"ESA/Gaia/DPAC",None),
+            "observations": (168,"STScI MAST","observation_start_utc"),
+        }
+        from datetime import datetime, timezone
+
+        datasets=[]
+        for key,(hours,provider,date_key) in approved.items():
+            rows=service.read(key)
+            values=sorted(str(row[date_key]) for row in rows if date_key and row.get(date_key) is not None)
+            # Source-update timestamps and scientific observation dates have different meanings.
+            datasets.append({"key":key,"provider":provider,"count":len(rows),"proposed_interval_hours":hours,
+                             "coverage_start":values[0] if values else None,"coverage_end":values[-1] if values else None})
+        last_ingestion=(snapshot.get("last_successful_ingestion") or {}).get("noaa_swpc_measurements")
+        weather=next(row for row in datasets if row["key"]=="weather")
+        latest=weather["coverage_end"]
+        stale=None
+        if latest:
+            observed=datetime.fromisoformat(latest)
+            stale=(datetime.now(timezone.utc)-observed).total_seconds()>48*3600 if observed.utcoffset() is not None else None
+        for row in datasets:
+            row["freshness"]="stale" if row["key"]=="weather" and stale else "historical"
+        return {**service.meta(),"datasets":datasets,"last_successful_ingestion":last_ingestion,
+                "refresh_status":"historical","next_expected_refresh":None,"stale":stale}
 
     @app.get("/api/status",tags=["System"])
     def status():
