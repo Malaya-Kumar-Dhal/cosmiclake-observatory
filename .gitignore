@@ -1,0 +1,50 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+.databrickscfg
+credentials.json
+secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.databricks/
+
+# Local datasets and Spark output
+/data/
+/local_data/
+/spark-warehouse/
+/metastore_db/
+*.csv
+*.tsv
+*.jsonl
+*.ndjson
+*.parquet
+*.avro
+*.arrow
+*.fits
+*.fits.gz
+*.vot
+*.votable
+*.feather
+*.sqlite*
+_delta_log/
+# CosmicLake Observatory
+/apps/observatory/.runtime/
+/apps/observatory/frontend/node_modules/
+/apps/observatory/frontend/dist/
+/apps/observatory/frontend/.vite/
+
+# Local copy of the public GitHub release
+/.public-release/
